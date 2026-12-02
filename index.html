@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대일고 3학년 개인교외체험학습 작성 도우미</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- 상단 고정 헤더 & 단계별 진행 표시줄 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-2xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-100 text-brand-700">
+            대일고 3학년
+          </span>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+            개인교외체험학습 작성 도우미
+          </h1>
+        </div>
+        <button type="button" onclick="resetAllProgress()" class="text-xs text-slate-400 hover:text-slate-600 underline px-2 py-1 rounded">
+          처음부터
+        </button>
+      </div>
+
+      <!-- 5단계 스텝 네비게이션 -->
+      <nav aria-label="작성 단계" class="grid grid-cols-5 gap-1.5">
+        <button type="button" id="nav-step-1" onclick="goToStep(1)" class="step-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-xs font-semibold transition-all">
+          <span class="text-[10px] opacity-80">STEP 1</span>
+          <span>날짜</span>
+        </button>
+        <button type="button" id="nav-step-2" onclick="goToStep(2)" class="step-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-xs font-semibold transition-all">
+          <span class="text-[10px] opacity-80">STEP 2</span>
+          <span>인적사항</span>
+        </button>
+        <button type="button" id="nav-step-3" onclick="goToStep(3)" class="step-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-xs font-semibold transition-all">
+          <span class="text-[10px] opacity-80">STEP 3</span>
+          <span>기간계산</span>
+        </button>
+        <button type="button" id="nav-step-4" onclick="goToStep(4)" class="step-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-xs font-semibold transition-all">
+          <span class="text-[10px] opacity-80">STEP 4</span>
+          <span>장소선택</span>
+        </button>
+        <button type="button" id="nav-step-5" onclick="goToStep(5)" class="step-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-xs font-semibold transition-all">
+          <span class="text-[10px] opacity-80">STEP 5</span>
+          <span>보고서</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 컨테이너 -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- 공통 안내 배너 -->
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3 shadow-xs">
+      <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 font-bold text-sm mt-0.5">
+        !
+      </div>
+      <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+        <strong class="font-bold">필수 준비물:</strong> 배부받은 <span class="underline decoration-amber-400 decoration-2 font-semibold">신청서</span>와 <span class="underline decoration-amber-400 decoration-2 font-semibold">보고서</span> 종이 2장, 검은색(또는 파란색) 볼펜.<br />
+        모든 칸은 인쇄가 아닌 <strong class="text-amber-950">학생 본인이 직접 수기로 또박또박</strong> 작성해야 합니다.
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         STEP 1: 신청서 · 보고서 작성 날짜 적기
+    ====================================================================== -->
+    <section id="section-step-1" class="step-section bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+      <div class="border-b border-slate-100 pb-3">
+        <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">STEP 1 / 5</span>
+        <h2 class="text-xl font-bold text-slate-900 mt-1">신청서 · 보고서 작성 날짜 적기</h2>
+        <p class="text-sm text-slate-600 mt-1">두 서류의 맨 아래에 적는 <strong>작성 날짜가 서로 다릅니다.</strong> 헷갈리지 않게 먼저 적어주세요.</p>
+      </div>
+
+      <!-- 두 서류 날짜 비교 카드 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- 신청서 카드 -->
+        <div class="rounded-2xl border-2 border-indigo-100 bg-indigo-50/50 p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white">1장째 · 신청서</span>
+              <span class="text-xs text-slate-500">서류 맨 아래 중앙</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-1">"위와 같이 현장체험활동을 신청합니다." 아래</p>
+            <div class="bg-white border border-indigo-200 rounded-xl py-3 px-4 text-center my-2 shadow-2xs">
+              <span class="text-lg sm:text-xl font-bold text-indigo-900 tracking-wide">2026년 11월 30일</span>
+            </div>
+          </div>
+          <label class="mt-2 flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-indigo-200 cursor-pointer hover:bg-indigo-50 transition select-none">
+            <input type="checkbox" id="chk-s1-app" onchange="validateStep1()" class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500" />
+            <span class="text-sm font-semibold text-slate-800">신청서에 2026. 11. 30. 적음</span>
+          </label>
+        </div>
+
+        <!-- 보고서 카드 -->
+        <div class="rounded-2xl border-2 border-emerald-100 bg-emerald-50/50 p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white">2장째 · 보고서</span>
+              <span class="text-xs text-slate-500">서류 맨 아래 중앙</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-1">"위와 같이 현장체험활동을 완료하였음을..." 아래</p>
+            <div class="bg-white border border-emerald-200 rounded-xl py-3 px-4 text-center my-2 shadow-2xs">
+              <span class="text-lg sm:text-xl font-bold text-emerald-900 tracking-wide">2027년 1월 7일</span>
+            </div>
+          </div>
+          <label class="mt-2 flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-emerald-200 cursor-pointer hover:bg-emerald-50 transition select-none">
+            <input type="checkbox" id="chk-s1-rep" onchange="validateStep1()" class="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-sm font-semibold text-slate-800">보고서에 2027. 1. 7. 적음</span>
+          </label>
+        </div>
+      </div>
+
+      <button type="button" id="btn-next-1" onclick="completeStep(1)" disabled
+        class="w-full py-3.5 px-5 rounded-xl font-bold text-base transition-all bg-slate-200 text-slate-400 cursor-not-allowed">
+        두 서류 날짜 체크 후 다음 단계로 이동
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         STEP 2: 신청자 인적사항, 연락처 및 서명란 확인
+    ====================================================================== -->
+    <section id="section-step-2" class="step-section hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+      <div class="border-b border-slate-100 pb-3">
+        <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">STEP 2 / 5</span>
+        <h2 class="text-xl font-bold text-slate-900 mt-1">신청자 · 연락처 및 서명란 확인</h2>
+        <p class="text-sm text-slate-600 mt-1">신청서와 보고서 <strong>두 장 모두</strong> 상단 인적사항을 정자로 또박또박 적어주세요.</p>
+      </div>
+
+      <!-- 양식 위치 미리보기 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div class="text-xs font-bold text-slate-500">▼ 서류 상단 표 작성 예시 (신청서 · 보고서 공통)</div>
+        <div class="bg-white border border-slate-300 rounded-xl overflow-hidden text-xs sm:text-sm">
+          <div class="grid grid-cols-4 border-b border-slate-300">
+            <div class="bg-slate-100 font-bold p-2.5 flex items-center justify-center border-r border-slate-300">신청자</div>
+            <div class="col-span-3 p-2.5 space-y-1.5">
+              <div class="font-semibold text-slate-800">3학년 ( &nbsp;&nbsp; )반 ( &nbsp;&nbsp; )번 &nbsp; 이름 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div>
+              <div class="text-slate-600 border-t border-dashed border-slate-200 pt-1">주 소 : 도로명 주소까지 정확히 기재</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-4">
+            <div class="bg-slate-100 font-bold p-2.5 flex items-center justify-center border-r border-slate-300">연락처</div>
+            <div class="col-span-3 p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700">
+              <div>본인 휴대전화 : 010-____-____</div>
+              <div>보호자 휴대전화 : 010-____-____</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 필수 체크리스트 -->
+      <div class="space-y-2.5">
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer select-none">
+          <input type="checkbox" id="chk-s2-info" onchange="validateStep2()" class="w-5 h-5 mt-0.5 rounded text-brand-600 focus:ring-brand-500" />
+          <span class="text-sm text-slate-800">
+            <strong>신청서·보고서 2장 모두</strong> 학년, 반, 번호, 이름, 주소를 또박또박 적었습니다.
+          </span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer select-none">
+          <input type="checkbox" id="chk-s2-phone" onchange="validateStep2()" class="w-5 h-5 mt-0.5 rounded text-brand-600 focus:ring-brand-500" />
+          <span class="text-sm text-slate-800">
+            <strong>본인 휴대전화</strong>와 <strong>보호자 휴대전화</strong> 번호를 두 서류 모두 적었습니다.
+          </span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-50 cursor-pointer select-none">
+          <input type="checkbox" id="chk-s2-sign" onchange="validateStep2()" class="w-5 h-5 mt-0.5 rounded text-rose-600 focus:ring-rose-500" />
+          <span class="text-sm text-rose-950">
+            두 서류 맨 아래 <strong>신청인(본인)</strong> 및 <strong>보호자</strong> 이름 옆에 각각 서명(또는 도장)을 받아 제출할 것을 확인했습니다.
+          </span>
+        </label>
+      </div>
+
+      <button type="button" id="btn-next-2" onclick="completeStep(2)" disabled
+        class="w-full py-3.5 px-5 rounded-xl font-bold text-base transition-all bg-slate-200 text-slate-400 cursor-not-allowed">
+        3가지 항목 모두 체크 후 다음 단계로 이동
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         STEP 3: 기간 칸 수기 작성 및 해외여행 자동 계산
+    ====================================================================== -->
+    <section id="section-step-3" class="step-section hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+      <div class="border-b border-slate-100 pb-3">
+        <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">STEP 3 / 5</span>
+        <h2 class="text-xl font-bold text-slate-900 mt-1">'기간' 칸 수기 작성 (해외여행 여부 확인)</h2>
+        <p class="text-sm text-slate-600 mt-1">신청서와 보고서 표의 <strong>'기간' 칸이 비어 있으므로</strong> 직접 수기로 적어야 합니다.</p>
+      </div>
+
+      <!-- 해외여행 여부 선택 -->
+      <div class="space-y-3">
+        <p class="text-sm font-bold text-slate-800">
+          Q. 2026.12.14.(월) ~ 2027.1.6.(수) 기간 중 <span class="text-brand-600 underline">해외여행</span> 일정이 있나요?
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="btn-travel-no" onclick="setOverseasMode(false)"
+            class="py-3 px-4 rounded-xl border-2 font-bold text-sm transition-all border-brand-600 bg-brand-50 text-brand-700">
+            아니요, 없습니다 (기본)
+          </button>
+          <button type="button" id="btn-travel-yes" onclick="setOverseasMode(true)"
+            class="py-3 px-4 rounded-xl border-2 font-bold text-sm transition-all border-slate-200 bg-white text-slate-600 hover:bg-slate-50">
+            네, 해외여행이 있습니다
+          </button>
+        </div>
+      </div>
+
+      <!-- 해외여행 날짜 입력 패널 (해외여행 선택 시 노출) -->
+      <div id="overseas-panel" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-4">
+        <div class="text-xs sm:text-sm text-rose-900 space-y-1">
+          <p class="font-bold text-rose-950">✈️ 해외여행자 필독 안내</p>
+          <p>• 해외여행 기간(평일)은 학교 일괄 서류(신청서·보고서)에서 <strong>제외</strong>하고 적습니다.</p>
+          <p>• 제외된 해외여행 기간은 반드시 학생이 개별적으로 <strong>나이스(NEIS)</strong>에서 개인교외체험학습을 신청해야 합니다.</p>
+        </div>
+
+        <div id="travel-ranges-container" class="space-y-2.5">
+          <!-- JS로 여행 일정 행 동적 생성 -->
+        </div>
+
+        <button type="button" onclick="addTravelRange()"
+          class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-white border border-rose-300 px-3 py-2 rounded-xl hover:bg-rose-100 transition">
+          + 해외여행 일정 추가하기
+        </button>
+      </div>
+
+      <!-- 계산된 1~4행 기간 표 -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold text-slate-800">▼ 신청서 · 보고서 두 장의 '기간' 칸에 똑같이 적을 내용</span>
+          <span class="text-[11px] text-slate-500">주말·12/25·1/1 제외됨</span>
+        </div>
+
+        <div class="border border-slate-300 rounded-2xl overflow-hidden bg-white">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-300 text-xs font-bold text-slate-700">
+                <th class="py-2.5 px-3 w-20 text-center border-r border-slate-300">구분</th>
+                <th class="py-2.5 px-3">기간 칸에 수기로 적을 내용</th>
+              </tr>
+            </thead>
+            <tbody id="period-table-body" class="divide-y divide-slate-200 text-sm">
+              <!-- JS로 1~4행 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer select-none">
+        <input type="checkbox" id="chk-s3-done" onchange="validateStep3()" class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500" />
+        <span class="text-sm font-semibold text-slate-800">
+          신청서와 보고서 <strong>두 장 모두</strong> 위 기간을 수기로 또박또박 적었습니다.
+        </span>
+      </label>
+
+      <button type="button" id="btn-next-3" onclick="completeStep(3)" disabled
+        class="w-full py-3.5 px-5 rounded-xl font-bold text-base transition-all bg-slate-200 text-slate-400 cursor-not-allowed">
+        기간 작성 체크 후 다음 단계로 이동
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         STEP 4: 신청서 장소 및 체험활동 내용 선택 (주차별 3개씩 선택)
+    ====================================================================== -->
+    <section id="section-step-4" class="step-section hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+      <div class="border-b border-slate-100 pb-3 flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">STEP 4 / 5</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1">신청서 '장소' 및 '체험활동 내용' 선택 (주차별 3곳)</h2>
+          <p class="text-sm text-slate-600 mt-1">안내된 <strong>17개 지정 장소</strong> 중에서 <strong>주차별로 3개씩</strong> 골라 <strong>신청서</strong>에 수기로 적으세요.</p>
+        </div>
+        <button type="button" onclick="randomizeAllPlaces()"
+          class="shrink-0 inline-flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 font-bold text-xs px-3.5 py-2 rounded-xl transition">
+          🎲 전체 랜덤 추천받기 (주차별 3곳)
+        </button>
+      </div>
+
+      <!-- 주차별 장소 3개 선택 카드 리스트 -->
+      <div id="place-selectors-container" class="space-y-3.5">
+        <!-- JS로 1~4주차 선택 UI 생성 -->
+      </div>
+
+      <!-- 신청서 수기 작성 요약 미리보기 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+        <div class="text-xs font-bold text-slate-700">▼ 개인교외체험학습 신청서 표 작성 미리보기 (각 행에 3개씩 수기 작성)</div>
+        <div class="border border-slate-300 rounded-xl overflow-hidden bg-white">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-300 font-bold text-slate-700">
+                <th class="py-2 px-2.5 w-14 text-center border-r border-slate-300">주차</th>
+                <th class="py-2 px-2.5 border-r border-slate-300">장소 (3곳)</th>
+                <th class="py-2 px-2.5">체험활동 내용 (3가지)</th>
+              </tr>
+            </thead>
+            <tbody id="app-preview-tbody" class="divide-y divide-slate-200">
+              <!-- JS 동적 업데이트 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer select-none">
+        <input type="checkbox" id="chk-s4-done" onchange="validateStep4()" class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500" />
+        <span class="text-sm font-semibold text-slate-800">
+          <strong>신청서</strong>에 각 주차별 <strong>장소 3개와 체험활동 내용 3개</strong>를 모두 수기로 적었습니다.
+        </span>
+      </label>
+
+      <button type="button" id="btn-next-4" onclick="completeStep(4)" disabled
+        class="w-full py-3.5 px-5 rounded-xl font-bold text-base transition-all bg-slate-200 text-slate-400 cursor-not-allowed">
+        장소 선택 및 작성 체크 후 5단계로 이동
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         STEP 5: 보고서 체험활동 결과 내용 생성 (2~3줄 자동 완성 & AI 사진 프롬프트)
+    ====================================================================== -->
+    <section id="section-step-5" class="step-section hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+      <div class="border-b border-slate-100 pb-3">
+        <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">STEP 5 / 5 · 마지막 단계</span>
+        <h2 class="text-xl font-bold text-slate-900 mt-1">보고서 '체험활동 결과 내용' 만들기 (2~3줄)</h2>
+        <p class="text-sm text-slate-600 mt-1">신청서에 적은 <strong>주차별 3개 장소·활동 중 하나를 랜덤으로 골라</strong> 2~3줄 보고서 문구를 생성했습니다.</p>
+      </div>
+
+      <!-- 생성 모드 전환 탭 -->
+      <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+        <button type="button" id="tab-mode-instant" onclick="switchReportMode('instant')"
+          class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-2xs transition">
+          ✨ 즉시 문구 생성기 (추천)
+        </button>
+        <button type="button" id="tab-mode-photo" onclick="switchReportMode('photo')"
+          class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+          📸 사진 찍어 AI에 묻기
+        </button>
+      </div>
+
+      <!-- 모드 A: 즉시 문구 생성기 -->
+      <div id="panel-mode-instant" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <p class="text-xs text-emerald-900">
+            친구들과 문장이 겹치지 않도록 장소별 세부 관람 포인트가 랜덤으로 조합됩니다.
+          </p>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="generateAllReports()"
+              class="text-xs font-bold bg-white text-emerald-700 border border-emerald-300 px-3 py-1.5 rounded-lg hover:bg-emerald-100 transition">
+              🔄 전체 새로뽑기
+            </button>
+            <button type="button" onclick="copyAllReports()"
+              class="text-xs font-bold bg-emerald-600 text-white px-3 py-1.5 rounded-lg hover:bg-emerald-700 transition">
+              📋 전체 복사
+            </button>
+          </div>
+        </div>
+
+        <!-- 주차별 생성 결과 카드 -->
+        <div id="report-results-container" class="space-y-3.5">
+          <!-- JS로 1~4주차 보고서 결과 카드 생성 -->
+        </div>
+      </div>
+
+      <!-- 모드 B: 신청서 사진 찍어서 개인 AI 앱에 붙여넣기 -->
+      <div id="panel-mode-photo" class="hidden space-y-4">
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 space-y-3 text-sm text-indigo-950">
+          <p class="font-bold">📱 스마트폰에 깔린 AI 앱(Gemini, ChatGPT, 뤼튼 등) 활용법</p>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-indigo-900">
+            <li>아래 <strong>[질문 명령어 복사하기]</strong> 버튼을 누릅니다.</li>
+            <li>사용 중인 AI 앱을 열고, 방금 수기로 작성한 <strong>[개인교외체험학습 신청서] 전체 사진</strong>을 찍어 첨부합니다.</li>
+            <li>복사한 명령어를 붙여넣고 전송하면 사진 속 장소·활동을 인식해 2~3줄 보고서 내용을 만들어 줍니다.</li>
+          </ol>
+          <div class="bg-white border border-indigo-200 rounded-xl p-3 text-xs text-slate-700 whitespace-pre-line font-mono leading-relaxed" id="ai-photo-prompt-box"></div>
+          <button type="button" onclick="copyPhotoPrompt()"
+            class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+            📋 사진 판독용 AI 질문 명령어 복사하기
+          </button>
+        </div>
+      </div>
+
+      <!-- 최종 제출 전 체크리스트 -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="text-base">✅</span>
+          <h3 class="font-bold text-sm sm:text-base">최종 제출 전 마지막 점검 (필수)</h3>
+        </div>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-200">
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400 font-bold">1.</span>
+            <span><strong>날짜 확인:</strong> 신청서 <span class="text-amber-300 font-semibold">2026년 11월 30일</span> / 보고서 <span class="text-amber-300 font-semibold">2027년 1월 7일</span></span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400 font-bold">2.</span>
+            <span><strong>수기 작성:</strong> 두 서류 모두 <strong>기간</strong> 칸과 인적사항·연락처가 빠짐없이 수기로 적혔는지 확인</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400 font-bold">3.</span>
+            <span><strong>서명 확인:</strong> 신청서와 보고서 <strong>2장 모두</strong> <span class="text-rose-300 font-semibold">학생 본인 서명 + 보호자 서명(또는 도장)</span> 완료</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400 font-bold">4.</span>
+            <span><strong>해외여행자:</strong> 일괄 서류에서 제외한 여행 기간은 반드시 <strong>나이스(NEIS)</strong>에서 개별 신청 완료</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-2xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    대일고등학교 3학년 개인교외체험학습 안내 기준 (2026.12.14. ~ 2027.1.6.)
+  </footer>
+
+  <!-- 토스트 알림 (alert 대체) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-2">
+    <div id="toast-message" class="bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg">
+      복사되었습니다.
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. 기준 데이터 정의 (3학년 부장 선생님 안내 사항 및 현장체험활동 list)
+     * =========================================================================
+     */
+
+    // 4개 주차별 기본 평일 목록 (주말 및 12/25 성탄절, 1/1 신정 제외)
+    const BASE_WEEKS = [
+      {
+        weekNum: 1,
+        label: '체험활동 1',
+        defaultText: '2026.12.14.(월)~12.18.(금)',
+        dates: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18']
+      },
+      {
+        weekNum: 2,
+        label: '체험활동 2',
+        defaultText: '2026.12.21.(월)~12.24.(목)',
+        dates: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24']
+      },
+      {
+        weekNum: 3,
+        label: '체험활동 3',
+        defaultText: '2026.12.28.(월)~12.31.(목)',
+        dates: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31']
+      },
+      {
+        weekNum: 4,
+        label: '체험활동 4',
+        defaultText: '2027.1.4.(월)~1.6.(수)',
+        dates: ['2027-01-04', '2027-01-05', '2027-01-06']
+      }
+    ];
+
+    // 허용된 17개 현장체험활동 장소 및 체험활동 내용 + 각 장소별 2~3줄 보고서 결과 문구 풀(Pool)
+    const ALLOWED_PLACES = [
+      {
+        id: 'seoul-botanic',
+        place: '서울식물원',
+        activity: '자연생태 탐구 및 관람',
+        samples: [
+          '서울식물원 온실을 관람하며 열대 및 지중해 기후대의 다양한 희귀 식물을 관찰하였다. 기후 변화에 따른 식물 생태계 보전의 중요성을 이해하는 유익한 시간이었다.',
+          '주제원과 온실 구역을 탐방하며 계절에 따라 변화하는 식물의 생장 특성을 살펴보았다. 도심 속 녹지 공간이 환경과 시민의 삶에 주는 가치를 깊이 느낄 수 있었다.',
+          '세계 12개 도시의 대표 식물을 비교 관람하며 각 지역의 기후와 식생의 연관성을 탐구하였다. 교과서로만 접하던 식물 분류 체계를 실제 사례로 확인하며 생태 감수성을 높였다.',
+          '식물문화센터 전시와 야외 습지원 산책을 통해 수생 식물의 정화 작용을 직접 확인하였다. 자연과 인간이 공존하는 지속 가능한 생태 도시의 모습을 생각해보는 계기가 되었다.'
+        ]
+      },
+      {
+        id: 'coex',
+        place: '코엑스',
+        activity: '시설 관람 및 체험',
+        samples: [
+          '코엑스 내 복합 문화 공간과 다양한 전시 부스를 둘러보며 최신 산업 및 생활 트렌드를 살펴보았다. 대규모 컨벤션 시설이 운영되는 방식을 직접 체험하며 시야를 넓힐 수 있었다.',
+          '별마당 도서관과 문화 전시 공간을 방문하여 열린 독서 문화와 공간 디자인의 특징을 탐색하였다. 많은 시민이 함께 이용하는 복합 문화 시설의 역할을 이해하는 계기가 되었다.',
+          '코엑스에서 열린 기획 전시와 체험존에 참여하며 새로운 기술과 콘텐츠가 결합된 현장을 경험하였다. 진로와 관련된 다양한 분야의 흐름을 생생하게 접할 수 있어 의미 있었다.'
+        ]
+      },
+      {
+        id: 'national-museum',
+        place: '국립중앙박물관',
+        activity: '역사체험활동',
+        samples: [
+          '국립중앙박물관 선사고대관과 중근세관을 관람하며 시대별 유물의 특징과 조상들의 생활상을 탐구하였다. 한국사 수업에서 배운 문화유산을 실물로 접하며 역사의 흐름을 입체적으로 이해하였다.',
+          '사유의 방과 조각공예관을 둘러보며 우리 전통 예술의 섬세한 조형미와 정신적 가치를 감상하였다. 문화재를 보존하고 전시하는 박물관의 학술적 역할을 깊이 깨닫는 시간이었다.',
+          '조선시대 회화와 지도 전시실을 중심으로 관람하며 당시 사회상과 기록 문화의 우수성을 확인하였다. 역사적 사료가 지닌 가치를 되새기며 우리 문화에 대한 자긍심을 높였다.'
+        ]
+      },
+      {
+        id: 'gyeongbokgung',
+        place: '경복궁',
+        activity: '고궁 관람 및 체험',
+        samples: [
+          '근정전과 경회루를 비롯한 경복궁의 주요 전각을 답사하며 조선 왕실 건축의 배치 원리와 상징성을 탐구하였다. 전통 목조건축의 균형미와 자연과 어우러진 공간 구성을 직접 체감할 수 있었다.',
+          '경복궁의 역사와 복원 과정을 살펴보며 문화유산 보존의 필요성을 깊이 인식하였다. 도심 한가운데 자리한 고궁을 걸으며 전통과 현대가 공존하는 서울의 매력을 느꼈다.',
+          '강녕전, 교태전 및 국립고궁박물관 일대를 함께 관람하며 조선 시대 궁중 생활과 의례 문화를 이해하였다. 책으로 접하던 궁궐사의 배경을 현장에서 확인하며 역사적 사고력을 키웠다.'
+        ]
+      },
+      {
+        id: 'sema',
+        place: '서울시립미술관',
+        activity: '전시 관람',
+        samples: [
+          '서울시립미술관의 기획 전시를 관람하며 현대 미술 작가들이 사회 문제를 시각 예술로 표현하는 방식을 탐색하였다. 다양한 매체와 설치 작품을 감상하며 예술적 상상력과 해석 능력을 넓혔다.',
+          '전시실별 주제에 따라 구성된 회화 및 미디어 아트 작품을 감상하며 작가의 의도와 시대적 배경을 고찰하였다. 일상과 예술의 경계를 허무는 현대 미술의 흐름을 이해하는 뜻깊은 시간이었다.',
+          '미술관 내 상설 및 특별 전시를 둘러보며 색채와 구도가 전달하는 정서적 울림을 경험하였다. 작품을 천천히 음미하며 학업으로 지친 마음을 환기하고 문화적 소양을 길렀다.'
+        ]
+      },
+      {
+        id: 'mokdong-youth',
+        place: '목동 청소년 수련관',
+        activity: '청소년 활동 프로그램 체험',
+        samples: [
+          '목동 청소년 수련관의 자치 및 문화 활동 프로그램을 체험하며 또래와 소통하고 협력하는 역량을 길렀다. 지역 사회 내 청소년 전용 시설의 다양한 지원 제도를 알아보는 유익한 시간이었다.',
+          '수련관에서 운영하는 체험 활동에 참여하여 여가 시간을 건전하게 활용하는 방법을 익혔다. 스스로 목표를 세우고 활동에 주도적으로 참여하며 성취감과 자신감을 얻을 수 있었다.',
+          '청소년 문화 공간과 진로 탐색 프로그램 안내를 살펴보며 졸업 이후의 자기계발 계획을 구체화하였다. 건강한 여가 활동이 학업 및 일상생활의 활력이 된다는 점을 체감하였다.'
+        ]
+      },
+      {
+        id: 'sac',
+        place: '예술의 전당',
+        activity: '문화체험활동',
+        samples: [
+          '예술의 전당 한가람미술관과 음악당 일대를 방문하여 수준 높은 순수 예술 전시와 공연 문화를 접하였다. 예술 공간이 주는 쾌적한 분위기 속에서 문화 예술의 사회적 가치를 깊이 느꼈다.',
+          '서예박물관과 기획 전시 공간을 관람하며 전통 예술과 현대 디자인의 조화를 살펴보았다. 다양한 장르의 예술 작품을 가까이에서 감상하며 미적 감수성을 풍부하게 키울 수 있었다.',
+          '예술의 전당 야외 광장과 전시 시설을 둘러보며 복합 예술 공간의 운영과 시민 문화 향유 기회를 체험하였다. 졸업 전 여유를 가지고 예술적 영감을 얻는 소중한 시간이었다.'
+        ]
+      },
+      {
+        id: 'daehakro',
+        place: '대학로',
+        activity: '문화체험활동',
+        samples: [
+          '대학로 소극장 거리와 문화 예술 공간을 탐방하며 현장감 넘치는 공연 예술의 매력을 경험하였다. 관객과 호흡하는 무대 예술의 생동감을 느끼며 문화 콘텐츠 산업에 대한 관심을 높였다.',
+          '마로니에 공원 일대와 대학로 전시 공간을 둘러보며 젊은 예술가들의 창작 열기를 가까이에서 접하였다. 다양한 공연 포스터와 극장 문화를 살펴보며 예술적 다양성을 이해할 수 있었다.',
+          '대학로에서 연극 관람 및 거리 문화 탐방을 진행하며 인물 간의 갈등과 주제를 깊이 있게 성찰하였다. 영상 매체와는 다른 라이브 공연만의 감동을 느끼는 뜻깊은 체험이었다.'
+        ]
+      },
+      {
+        id: 'lotte-aquarium',
+        place: '롯데월드 아쿠아리움',
+        activity: '아쿠아리움 관람 및 체험',
+        samples: [
+          '롯데월드 아쿠아리움의 테마별 수조를 관람하며 담수부터 심해까지 다양한 해양 생물의 생태적 특징을 관찰하였다. 해양 환경 오염의 심각성과 생물 다양성 보전의 필요성을 깨닫는 계기가 되었다.',
+          '벨루가와 바다사자, 열대어 등 여러 수중 생물의 행동 습성을 살펴보며 생태계 먹이사슬의 균형을 이해하였다. 수중 터널을 지나며 평소 접하기 어려운 해양 생태계를 생생하게 체험하였다.',
+          '아쿠아리움 내 생태 설명회와 보호 캠페인 안내를 확인하며 멸종 위기 해양 동물 보호의 중요성을 배웠다. 자연 생태계를 지키기 위해 일상에서 실천할 수 있는 환경 보호 방안을 고민해보았다.'
+        ]
+      },
+      {
+        id: 'bukhansan',
+        place: '북한산',
+        activity: '멘탈회복 및 체력보강',
+        samples: [
+          '북한산 둘레길과 탐방로를 등반하며 자연 속에서 기초 체력을 기르고 수험 생활로 쌓인 스트레스를 해소하였다. 맑은 공기를 마시며 정상 부근의 경관을 바라보니 마음이 한결 차분해졌다.',
+          '숲길 산행과 호흡 조절을 통해 스스로의 체력 한계를 점검하고 끝까지 완주하는 성취감을 맛보았다. 자연의 계절 변화를 느끼며 앞으로의 진로와 생활 태도를 다잡는 재충전의 시간이었다.',
+          '북한산 자락의 자연 탐방 코스를 걸으며 규칙적인 신체 활동이 정신 건강에 미치는 긍정적 효과를 체감하였다. 몸과 마음을 함께 단련하며 건강한 생활 습관의 중요성을 다시금 깨달았다.'
+        ]
+      },
+      {
+        id: 'ddp',
+        place: 'ddp',
+        activity: '전시 및 행사, e스포츠 체험',
+        samples: [
+          '동대문디자인플라자(DDP)의 비정형 건축 구조를 살펴보고 디자인 전시를 관람하며 창의적 공간 설계를 탐구하였다. 예술과 기술이 융합된 다양한 디자인 콘텐츠를 접하며 사고의 폭을 넓혔다.',
+          'DDP 내 전시 및 행사 공간을 방문하여 최신 디지털 문화와 e스포츠 산업의 성장 흐름을 체험하였다. 젊은 세대의 문화 콘텐츠가 새로운 산업 분야로 확장되는 모습을 생생히 확인하였다.',
+          '디자인랩과 어울림광장 일대의 기획 전시를 둘러보며 일상 사물에 담긴 디자인의 가치를 이해하였다. 미래 사회에서 창의적 문제 해결력이 지니는 중요성을 느끼는 유익한 시간이었다.'
+        ]
+      },
+      {
+        id: 'insadong',
+        place: '인사동(쌈지길)',
+        activity: '전통문화 체험',
+        samples: [
+          '인사동 거리와 쌈지길의 전통 공예품점을 탐방하며 한지, 도자기, 목공예 등 우리 전통 문화의 아름다움을 감상하였다. 전통 기법을 현대적 감각으로 재해석한 공예품을 보며 문화 계승의 의미를 되새겼다.',
+          '인사동 일대의 갤러리와 전통 찻집 문화를 살펴보며 한국 고유의 정서와 미적 가치를 체험하였다. 외국인 방문객들과 어우러진 전통 문화 거리의 활기를 느끼며 우리 문화에 대한 자부심을 키웠다.',
+          '쌈지길 공방과 전시 공간을 둘러보며 장인 정신이 깃든 수공예 제작 과정을 이해하였다. 빠르게 변하는 디지털 시대 속에서 전통 문화가 지닌 고유한 가치를 깊이 느낄 수 있었다.'
+        ]
+      },
+      {
+        id: 'seodaemun-museum',
+        place: '서대문 자연사 박물관',
+        activity: '과거 생물 탐구 및 지구 역사 이해',
+        samples: [
+          '서대문 자연사 박물관의 지구환경관과 생명진화관을 관람하며 지구의 탄생부터 고생물 진화까지의 과정을 탐구하였다. 공룡 화석과 지질 표본을 직접 관찰하며 지구과학 지식을 생생하게 확인하였다.',
+          '지질 시대의 변화와 대멸종 원인을 다룬 전시를 살펴보며 지구 환경 변화가 생명체에 미치는 영향을 이해하였다. 현재 진행 중인 기후 위기를 지구의 역사적 관점에서 성찰하는 계기가 되었다.',
+          '한반도의 지질과 다양한 생물 표본을 관찰하며 자연사 연구의 기초 과정을 배웠다. 교과서 속 화석과 지층 개념을 실제 전시물로 확인하며 과학적 탐구심을 키울 수 있었다.'
+        ]
+      },
+      {
+        id: 'heojun-museum',
+        place: '허준 박물관',
+        activity: '허준 생애 탐구 및 관람',
+        samples: [
+          '허준 박물관을 관람하며 구암 허준 선생의 생애와 동의보감 편찬 과정에 담긴 애민 정신을 탐구하였다. 백성을 위해 의학 지식을 체계화한 선조의 노력과 사명감을 깊이 이해할 수 있었다.',
+          '약초원과 한의학 전시실을 둘러보며 전통 한의학의 진단 원리와 다양한 약재의 효능을 살펴보았다. 우리 전통 의학이 세계기록유산으로 인정받은 학술적 가치를 체감하는 뜻깊은 시간이었다.',
+          '동의보감 목판과 의서 자료를 관람하며 조선 시대 의학 발전사와 기록 문화를 배웠다. 한 분야에서 끈기 있게 연구하여 큰 업적을 남긴 허준의 태도를 본받고 싶다는 생각이 들었다.'
+        ]
+      },
+      {
+        id: 'gyeomjae-museum',
+        place: '겸재 정선 박물관',
+        activity: '작품 관람 및 체험',
+        samples: [
+          '겸재 정선 박물관을 방문하여 우리 산천을 독창적인 화풍으로 담아낸 진경산수화의 특징을 감상하였다. 중국 화풍의 모방에서 벗어나 우리 자연의 아름다움을 표현한 주체적 예술 정신을 배웠다.',
+          '인왕제색도와 금강전도 등 대표작의 구도와 필법을 살펴보며 한국 전통 회화의 조형미를 탐구하였다. 작품에 담긴 자연관과 당시 양천 현령으로 활동했던 정선의 생애를 이해하는 시간이었다.',
+          '기획 전시와 체험 공간을 둘러보며 산수화 속 명소의 실제 모습과 회화적 표현을 비교해보았다. 우리 고장의 역사와 예술적 유산을 가까이에서 접하며 문화적 자긍심을 높였다.'
+        ]
+      },
+      {
+        id: 'seoul-science',
+        place: '서울 시립 과학관',
+        activity: '과학 체험',
+        samples: [
+          '서울 시립 과학관의 상설 전시실에서 물리, 화학, 생명과학 원리를 직접 조작하며 체험하였다. 이론으로만 배우던 과학 법칙을 실험 장치로 확인하며 원리를 명확하게 이해할 수 있었다.',
+          '일상생활 속 과학 기술과 미래 첨단 기술을 다룬 전시를 관람하며 과학적 사고력을 키웠다. 관람객이 직접 참여하는 핸즈온 체험을 통해 과학 탐구에 대한 흥미와 호기심을 높였다.',
+          '에너지 전환과 환경 과학 코너를 중심으로 체험하며 지속 가능한 기술 발전의 방향을 고민하였다. 기초 과학 연구가 우리 사회의 문제를 해결하는 토대가 된다는 점을 깨달았다.'
+        ]
+      },
+      {
+        id: 'house-of-yi-sang',
+        place: '이상의 집',
+        activity: '문학작품 관람',
+        samples: [
+          '서촌에 위치한 이상의 집을 방문하여 근대 문학가 이상의 생애와 실험적인 작품 세계를 탐구하였다. 작가가 머물렀던 공간의 분위기를 느끼며 시와 소설에 담긴 고뇌와 예술 정신을 깊이 이해하였다.',
+          '이상의 주요 작품 해설과 아카이브 자료를 관람하며 1930년대 문학사적 배경과 모더니즘 문학의 특징을 살펴보았다. 교과서에서 배운 작품을 작가의 삶과 연결 지어 감상하는 뜻깊은 시간이었다.',
+          '전시 공간 내 문학 자료를 읽으며 기존 형식에 얽매이지 않고 새로운 표현을 시도했던 작가의 열정을 느꼈다. 한 편의 문학 작품이 탄생하기까지의 사유 과정을 되짚어보는 소중한 체험이었다.'
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. 애플리케이션 상태 관리
+     * =========================================================================
+     */
+    const state = {
+      currentStep: 1,
+      maxUnlockedStep: 1,
+      hasOverseas: false,
+      travelRanges: [{ start: '2026-12-16', end: '2026-12-18' }],
+      calculatedWeeks: BASE_WEEKS.map(w => ({
+        weekNum: w.weekNum,
+        label: w.label,
+        text: w.defaultText,
+        excluded: false
+      })),
+      // 각 주차별 선택된 장소 ID 3개씩 (4주차 x 3슬롯, 기본값은 중복 없는 12곳)
+      selectedPlaceIds: [
+        ['seoul-botanic', 'coex', 'national-museum'],
+        ['gyeongbokgung', 'sema', 'sac'],
+        ['daehakro', 'lotte-aquarium', 'bukhansan'],
+        ['ddp', 'insadong', 'seoul-science']
+      ],
+      // 각 주차별 3개 중 랜덤 선정된 슬롯 인덱스 (0, 1, 2)
+      selectedReportSlotIdx: [0, 0, 0, 0],
+      // 각 주차별 생성된 보고서 텍스트
+      generatedReports: ['', '', '', ''],
+      reportMode: 'instant'
+    };
+
+    const DAY_NAMES_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+    /**
+     * =========================================================================
+     * 3. 네비게이션 및 단계 잠금 제어
+     * =========================================================================
+     */
+    function goToStep(step) {
+      if (step > state.maxUnlockedStep) {
+        showToast(`${state.maxUnlockedStep}단계를 먼저 완료해야 다음 단계로 이동할 수 있습니다.`);
+        return;
+      }
+      state.currentStep = step;
+      updateStepNavigationUI();
+
+      if (step === 4) {
+        renderStep4();
+      } else if (step === 5) {
+        renderStep5();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function completeStep(step) {
+      if (step < 5) {
+        state.maxUnlockedStep = Math.max(state.maxUnlockedStep, step + 1);
+        goToStep(step + 1);
+      }
+    }
+
+    function updateStepNavigationUI() {
+      for (let i = 1; i <= 5; i++) {
+        const sec = document.getElementById(`section-step-${i}`);
+        const navBtn = document.getElementById(`nav-step-${i}`);
+        if (!sec || !navBtn) continue;
+
+        if (i === state.currentStep) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+
+        if (i === state.currentStep) {
+          navBtn.className = 'step-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-xs font-bold transition-all bg-brand-600 text-white shadow-xs';
+        } else if (i < state.maxUnlockedStep) {
+          navBtn.className = 'step-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-xs font-semibold transition-all bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100';
+        } else if (i === state.maxUnlockedStep) {
+          navBtn.className = 'step-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-xs font-semibold transition-all bg-brand-50 text-brand-700 border border-brand-200';
+        } else {
+          navBtn.className = 'step-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-400 cursor-not-allowed';
+        }
+      }
+    }
+
+    function setButtonEnabled(btnId, enabled, enabledText, disabledText) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.disabled = !enabled;
+      if (enabled) {
+        btn.textContent = enabledText;
+        btn.className = 'w-full py-3.5 px-5 rounded-xl font-bold text-base transition-all bg-brand-600 hover:bg-brand-700 text-white shadow-sm cursor-pointer';
+      } else {
+        btn.textContent = disabledText;
+        btn.className = 'w-full py-3.5 px-5 rounded-xl font-bold text-base transition-all bg-slate-200 text-slate-400 cursor-not-allowed';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. Step 1 & Step 2 유효성 검증
+     * =========================================================================
+     */
+    function validateStep1() {
+      const appOk = document.getElementById('chk-s1-app').checked;
+      const repOk = document.getElementById('chk-s1-rep').checked;
+      setButtonEnabled(
+        'btn-next-1',
+        appOk && repOk,
+        '2단계(신청자 · 연락처 확인)로 이동 →',
+        '두 서류 날짜 체크 후 다음 단계로 이동'
+      );
+    }
+
+    function validateStep2() {
+      const infoOk = document.getElementById('chk-s2-info').checked;
+      const phoneOk = document.getElementById('chk-s2-phone').checked;
+      const signOk = document.getElementById('chk-s2-sign').checked;
+      setButtonEnabled(
+        'btn-next-2',
+        infoOk && phoneOk && signOk,
+        '3단계(기간 칸 수기 작성)로 이동 →',
+        '3가지 항목 모두 체크 후 다음 단계로 이동'
+      );
+    }
+
+    /**
+     * =========================================================================
+     * 5. Step 3 기간 계산 및 해외여행 예외 처리
+     * =========================================================================
+     */
+    function setOverseasMode(hasOverseas) {
+      state.hasOverseas = hasOverseas;
+      const btnNo = document.getElementById('btn-travel-no');
+      const btnYes = document.getElementById('btn-travel-yes');
+      const panel = document.getElementById('overseas-panel');
+
+      if (hasOverseas) {
+        btnYes.className = 'py-3 px-4 rounded-xl border-2 font-bold text-sm transition-all border-rose-500 bg-rose-50 text-rose-700';
+        btnNo.className = 'py-3 px-4 rounded-xl border-2 font-bold text-sm transition-all border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+        panel.classList.remove('hidden');
+        renderTravelRanges();
+      } else {
+        btnNo.className = 'py-3 px-4 rounded-xl border-2 font-bold text-sm transition-all border-brand-600 bg-brand-50 text-brand-700';
+        btnYes.className = 'py-3 px-4 rounded-xl border-2 font-bold text-sm transition-all border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+        panel.classList.add('hidden');
+      }
+      recalculatePeriods();
+    }
+
+    function renderTravelRanges() {
+      const container = document.getElementById('travel-ranges-container');
+      container.innerHTML = '';
+
+      state.travelRanges.forEach((range, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bg-white border border-rose-200 rounded-xl p-3 flex flex-wrap items-center gap-2';
+        row.innerHTML = `
+          <span class="text-xs font-bold text-rose-700">일정 ${idx + 1}</span>
+          <div class="flex items-center gap-1.5 flex-1 min-w-[220px]">
+            <input type="date" value="${range.start}" min="2026-12-14" max="2027-01-06"
+              onchange="onTravelDateChange(${idx}, 'start', this.value)"
+              class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-800" />
+            <span class="text-slate-400 font-bold">~</span>
+            <input type="date" value="${range.end}" min="2026-12-14" max="2027-01-06"
+              onchange="onTravelDateChange(${idx}, 'end', this.value)"
+              class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-800" />
+          </div>
+          ${state.travelRanges.length > 1 ? `
+            <button type="button" onclick="removeTravelRange(${idx})"
+              class="text-xs font-bold text-slate-400 hover:text-rose-600 px-2 py-1">
+              삭제
+            </button>
+          ` : ''}
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function addTravelRange() {
+      state.travelRanges.push({ start: '2026-12-28', end: '2026-12-30' });
+      renderTravelRanges();
+      recalculatePeriods();
+    }
+
+    function removeTravelRange(idx) {
+      state.travelRanges.splice(idx, 1);
+      renderTravelRanges();
+      recalculatePeriods();
+    }
+
+    function onTravelDateChange(idx, field, value) {
+      state.travelRanges[idx][field] = value;
+      recalculatePeriods();
+    }
+
+    function formatDateToken(isoStr, includeYear) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      const dayKo = DAY_NAMES_KO[dateObj.getDay()];
+      return includeYear ? `${y}.${m}.${d}.(${dayKo})` : `${m}.${d}.(${dayKo})`;
+    }
+
+    function formatRemainingDates(weekDates, remainingDates) {
+      if (remainingDates.length === weekDates.length) {
+        return null;
+      }
+
+      // 연속된 주차 내 날짜 인덱스끼리 그룹화
+      const groups = [];
+      let currentGroup = [];
+
+      remainingDates.forEach((dStr) => {
+        const idxInWeek = weekDates.indexOf(dStr);
+        if (currentGroup.length === 0) {
+          currentGroup.push({ dStr, idxInWeek });
+        } else {
+          const prev = currentGroup[currentGroup.length - 1];
+          if (idxInWeek === prev.idxInWeek + 1) {
+            currentGroup.push({ dStr, idxInWeek });
+          } else {
+            groups.push(currentGroup);
+            currentGroup = [{ dStr, idxInWeek }];
+          }
+        }
+      });
+      if (currentGroup.length > 0) {
+        groups.push(currentGroup);
+      }
+
+      return groups.map((grp, gIdx) => {
+        const includeYear = gIdx === 0;
+        if (grp.length === 1) {
+          return formatDateToken(grp[0].dStr, includeYear);
+        }
+        return `${formatDateToken(grp[0].dStr, includeYear)}~${formatDateToken(grp[grp.length - 1].dStr, false)}`;
+      }).join(', ');
+    }
+
+    function recalculatePeriods() {
+      state.calculatedWeeks = BASE_WEEKS.map((week) => {
+        if (!state.hasOverseas) {
+          return {
+            weekNum: week.weekNum,
+            label: week.label,
+            text: week.defaultText,
+            excluded: false
+          };
+        }
+
+        const remainingDates = week.dates.filter((dStr) => {
+          return !state.travelRanges.some((r) => {
+            if (!r.start || !r.end || r.start > r.end) return false;
+            return dStr >= r.start && dStr <= r.end;
+          });
+        });
+
+        if (remainingDates.length === 0) {
+          return {
+            weekNum: week.weekNum,
+            label: week.label,
+            text: '해외여행 기간 (작성 제외 · 나이스 개별 신청)',
+            excluded: true
+          };
+        }
+
+        const formatted = formatRemainingDates(week.dates, remainingDates);
+        return {
+          weekNum: week.weekNum,
+          label: week.label,
+          text: formatted || week.defaultText,
+          excluded: false
+        };
+      });
+
+      renderPeriodTable();
+    }
+
+    function renderPeriodTable() {
+      const tbody = document.getElementById('period-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      state.calculatedWeeks.forEach((week) => {
+        const tr = document.createElement('tr');
+        if (week.excluded) {
+          tr.className = 'bg-rose-50/60 text-rose-700';
+          tr.innerHTML = `
+            <td class="py-3 px-3 text-center font-bold border-r border-slate-200">${week.weekNum}행</td>
+            <td class="py-3 px-3 font-semibold text-xs sm:text-sm">${week.text}</td>
+          `;
+        } else {
+          tr.innerHTML = `
+            <td class="py-3 px-3 text-center font-bold bg-slate-50 border-r border-slate-200">${week.weekNum}행</td>
+            <td class="py-3 px-3 font-bold text-slate-900 tracking-tight">${week.text}</td>
+          `;
+        }
+        tbody.appendChild(tr);
+      });
+    }
+
+    function validateStep3() {
+      const ok = document.getElementById('chk-s3-done').checked;
+      setButtonEnabled(
+        'btn-next-3',
+        ok,
+        '4단계(신청서 장소 · 활동 선택)로 이동 →',
+        '기간 작성 체크 후 다음 단계로 이동'
+      );
+    }
+
+    /**
+     * =========================================================================
+     * 6. 공통 유틸리티 (클립보드 복사, 토스트, 초기화)
+     * =========================================================================
+     */
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        textarea.style.top = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (copied) {
+          showToast(successMsg || '복사되었습니다.');
+        } else {
+          showToast('복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.');
+        }
+      } catch (err) {
+        showToast('복사 중 오류가 발생했습니다.');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      if (!toast || !msgEl) return;
+
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    function resetAllProgress() {
+      state.currentStep = 1;
+      state.maxUnlockedStep = 1;
+      state.hasOverseas = false;
+      state.travelRanges = [{ start: '2026-12-16', end: '2026-12-18' }];
+      state.generatedReports = ['', '', '', ''];
+
+      ['chk-s1-app', 'chk-s1-rep', 'chk-s2-info', 'chk-s2-phone', 'chk-s2-sign', 'chk-s3-done', 'chk-s4-done'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = false;
+      });
+
+      validateStep1();
+      validateStep2();
+      setOverseasMode(false);
+      validateStep3();
+      validateStep4();
+      updateStepNavigationUI();
+      showToast('처음(1단계)부터 다시 시작합니다.');
+    }
+
+    /**
+     * =========================================================================
+     * 7. Step 4 장소 및 체험활동 내용 선택 (주차별 3개씩)
+     * =========================================================================
+     */
+    function renderStep4() {
+      const container = document.getElementById('place-selectors-container');
+      container.innerHTML = '';
+
+      state.calculatedWeeks.forEach((week, weekIdx) => {
+        const card = document.createElement('div');
+        if (week.excluded) {
+          card.className = 'rounded-2xl border border-rose-200 bg-rose-50/50 p-4 text-xs sm:text-sm text-rose-800';
+          card.innerHTML = `<strong>${week.weekNum}주차 (${week.label}):</strong> 해외여행 기간으로 제외됨 (나이스 개별 신청)`;
+          container.appendChild(card);
+          return;
+        }
+
+        const weekSlots = state.selectedPlaceIds[weekIdx];
+        const hasDuplicateInWeek = new Set(weekSlots).size < weekSlots.length;
+
+        const slotsHtml = weekSlots.map((selectedId, slotIdx) => {
+          const selectedObj = ALLOWED_PLACES.find(p => p.id === selectedId) || ALLOWED_PLACES[0];
+          const optionsHtml = ALLOWED_PLACES.map(p =>
+            `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${p.place} (${p.activity})</option>`
+          ).join('');
+
+          return `
+            <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="shrink-0 w-5 h-5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center">
+                  ${slotIdx + 1}
+                </span>
+                <select onchange="onPlaceChange(${weekIdx}, ${slotIdx}, this.value)"
+                  class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-brand-500">
+                  ${optionsHtml}
+                </select>
+              </div>
+              <div class="pl-7 flex items-center justify-between text-[11px] sm:text-xs">
+                <span class="text-slate-400">체험활동 내용:</span>
+                <span class="font-bold text-brand-700">${selectedObj.activity}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        card.className = 'rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-slate-800 text-white">${week.weekNum}주차</span>
+              <span class="text-xs font-bold text-slate-700">장소 3곳 선택</span>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">${week.text}</span>
+          </div>
+          ${hasDuplicateInWeek ? `
+            <p class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1">
+              ※ 같은 주차에 동일한 장소가 중복 선택되었습니다. 가급적 서로 다른 3곳을 골라주세요.
+            </p>
+          ` : ''}
+          <div class="space-y-2">
+            ${slotsHtml}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      renderAppPreviewTable();
+    }
+
+    function onPlaceChange(weekIdx, slotIdx, placeId) {
+      state.selectedPlaceIds[weekIdx][slotIdx] = placeId;
+      // 해당 주차의 보고서 후보도 새 선택을 반영해 갱신
+      assignRandomReportForWeek(weekIdx);
+      renderStep4();
+    }
+
+    function randomizeAllPlaces() {
+      // 17개 허용 장소 중 12개를 중복 없이 랜덤 추출해 4주차 x 3곳 배정
+      const shuffled = [...ALLOWED_PLACES].sort(() => Math.random() - 0.5);
+      for (let w = 0; w < 4; w++) {
+        state.selectedPlaceIds[w] = [
+          shuffled[w * 3].id,
+          shuffled[w * 3 + 1].id,
+          shuffled[w * 3 + 2].id
+        ];
+        assignRandomReportForWeek(w);
+      }
+      renderStep4();
+      showToast('17개 허용 장소 중 중복 없이 주차별 3곳(총 12곳)을 랜덤 추천했습니다!');
+    }
+
+    function renderAppPreviewTable() {
+      const tbody = document.getElementById('app-preview-tbody');
+      tbody.innerHTML = '';
+
+      state.calculatedWeeks.forEach((week, idx) => {
+        const tr = document.createElement('tr');
+        if (week.excluded) {
+          tr.className = 'bg-rose-50/40 text-rose-600';
+          tr.innerHTML = `
+            <td class="py-2 px-2.5 text-center font-bold border-r border-slate-200">${week.weekNum}행</td>
+            <td colspan="2" class="py-2 px-2.5 text-xs">해외여행 기간 (작성 제외 · 나이스 개별 신청)</td>
+          `;
+        } else {
+          const places = state.selectedPlaceIds[idx].map(
+            id => ALLOWED_PLACES.find(item => item.id === id) || ALLOWED_PLACES[0]
+          );
+          const placeLines = places.map((p, i) => `<div>${i + 1}) ${p.place}</div>`).join('');
+          const activityLines = places.map((p, i) => `<div>${i + 1}) ${p.activity}</div>`).join('');
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-2.5 text-center font-bold bg-slate-50 border-r border-slate-200 align-top">${week.weekNum}행</td>
+            <td class="py-2.5 px-2.5 font-bold text-slate-900 border-r border-slate-200 space-y-1 align-top">${placeLines}</td>
+            <td class="py-2.5 px-2.5 text-slate-700 space-y-1 align-top">${activityLines}</td>
+          `;
+        }
+        tbody.appendChild(tr);
+      });
+    }
+
+    function validateStep4() {
+      const ok = document.getElementById('chk-s4-done').checked;
+      setButtonEnabled('btn-next-4', ok, '5단계(보고서 결과 내용 만들기)로 이동 →', '장소 선택 및 작성 체크 후 5단계로 이동');
+    }
+
+    /**
+     * =========================================================================
+     * 8. Step 5 보고서 체험활동 결과 내용 생성 (주차별 3곳 중 1곳 랜덤 선정 -> 2~3줄)
+     * =========================================================================
+     */
+    function pickRandomReportForPlace(placeId, currentText = '') {
+      const placeObj = ALLOWED_PLACES.find(p => p.id === placeId) || ALLOWED_PLACES[0];
+      const candidates = placeObj.samples.filter(s => s !== currentText);
+      const pool = candidates.length > 0 ? candidates : placeObj.samples;
+      const randomIdx = Math.floor(Math.random() * pool.length);
+      return pool[randomIdx];
+    }
+
+    function assignRandomReportForWeek(weekIdx) {
+      const slots = state.selectedPlaceIds[weekIdx];
+      // 3개 슬롯(0, 1, 2) 중 랜덤으로 하나 선택 (가능하면 이전과 다른 슬롯 우선)
+      const otherSlots = [0, 1, 2].filter(i => i !== state.selectedReportSlotIdx[weekIdx]);
+      const chosenSlotIdx = otherSlots[Math.floor(Math.random() * otherSlots.length)];
+      state.selectedReportSlotIdx[weekIdx] = chosenSlotIdx;
+
+      const chosenPlaceId = slots[chosenSlotIdx];
+      state.generatedReports[weekIdx] = pickRandomReportForPlace(
+        chosenPlaceId,
+        state.generatedReports[weekIdx]
+      );
+    }
+
+    function generateAllReports() {
+      for (let i = 0; i < 4; i++) {
+        assignRandomReportForWeek(i);
+      }
+      renderReportResults();
+      showToast('각 주차의 3개 장소 중 하나씩 랜덤 선정해 보고서를 새로 생성했습니다!');
+    }
+
+    function regenerateSingleReport(weekIdx) {
+      assignRandomReportForWeek(weekIdx);
+      renderReportResults();
+      const chosenSlot = state.selectedReportSlotIdx[weekIdx];
+      const chosenPlace = ALLOWED_PLACES.find(p => p.id === state.selectedPlaceIds[weekIdx][chosenSlot]);
+      showToast(`${weekIdx + 1}주차: '${chosenPlace.place}' 기준으로 다시 뽑았습니다.`);
+    }
+
+    function renderStep5() {
+      // 아직 생성된 문구가 비어있다면 각 주차의 3곳 중 랜덤 1곳으로 초기 생성
+      for (let i = 0; i < 4; i++) {
+        if (!state.generatedReports[i]) {
+          const initialSlot = Math.floor(Math.random() * 3);
+          state.selectedReportSlotIdx[i] = initialSlot;
+          state.generatedReports[i] = pickRandomReportForPlace(state.selectedPlaceIds[i][initialSlot]);
+        }
+      }
+      renderReportResults();
+      renderAiPhotoPromptBox();
+    }
+
+    function renderReportResults() {
+      const container = document.getElementById('report-results-container');
+      container.innerHTML = '';
+
+      state.calculatedWeeks.forEach((week, idx) => {
+        const card = document.createElement('div');
+        if (week.excluded) {
+          card.className = 'rounded-2xl border border-rose-200 bg-rose-50/50 p-4 text-xs sm:text-sm text-rose-800';
+          card.innerHTML = `<strong>${week.weekNum}주차:</strong> 해외여행 기간으로 보고서에서도 제외됩니다.`;
+          container.appendChild(card);
+          return;
+        }
+
+        const weekSlotIds = state.selectedPlaceIds[idx];
+        const chosenSlotIdx = state.selectedReportSlotIdx[idx];
+        const chosenPlaceObj = ALLOWED_PLACES.find(p => p.id === weekSlotIds[chosenSlotIdx]) || ALLOWED_PLACES[0];
+        const reportText = state.generatedReports[idx];
+        const charCount = reportText.length;
+
+        // 해당 주차에 신청한 3개 장소 배지 표시 (랜덤 선정된 1곳 강조)
+        const badgesHtml = weekSlotIds.map((pid, sIdx) => {
+          const pObj = ALLOWED_PLACES.find(p => p.id === pid) || ALLOWED_PLACES[0];
+          if (sIdx === chosenSlotIdx) {
+            return `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-600 text-white">★ ${pObj.place} (랜덤 선정)</span>`;
+          }
+          return `<span class="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-400">${pObj.place}</span>`;
+        }).join('');
+
+        card.className = 'rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-700 text-white">${week.weekNum}주차</span>
+              <span class="text-sm font-bold text-slate-900">${chosenPlaceObj.place}</span>
+              <span class="text-xs text-slate-500">(${chosenPlaceObj.activity})</span>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500">
+              공백 포함 ${charCount}자 (2~3줄)
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-slate-500 mr-0.5">신청 3곳:</span>
+            ${badgesHtml}
+          </div>
+
+          <div class="bg-white border border-emerald-200 rounded-xl p-3.5 text-sm text-slate-800 leading-relaxed shadow-2xs">
+            ${reportText}
+          </div>
+
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" onclick="regenerateSingleReport(${idx})"
+              class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-300 px-3 py-1.5 rounded-lg transition">
+              🔄 3곳 중 다시 랜덤 뽑기
+            </button>
+            <button type="button" onclick="copySingleReport(${idx})"
+              class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition">
+              복사하기
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function copySingleReport(weekIdx) {
+      copyTextToClipboard(state.generatedReports[weekIdx], `${weekIdx + 1}주차 보고서 내용이 복사되었습니다.`);
+    }
+
+    function copyAllReports() {
+      const lines = [];
+      state.calculatedWeeks.forEach((week, idx) => {
+        if (!week.excluded) {
+          const chosenSlotIdx = state.selectedReportSlotIdx[idx];
+          const p = ALLOWED_PLACES.find(item => item.id === state.selectedPlaceIds[idx][chosenSlotIdx]) || ALLOWED_PLACES[0];
+          lines.push(`[${week.weekNum}주차 - ${p.place}]\n${state.generatedReports[idx]}`);
+        }
+      });
+      copyTextToClipboard(lines.join('\n\n'), '전체 주차 보고서 내용이 복사되었습니다!');
+    }
+
+    function switchReportMode(mode) {
+      state.reportMode = mode;
+      const tabInstant = document.getElementById('tab-mode-instant');
+      const tabPhoto = document.getElementById('tab-mode-photo');
+      const panelInstant = document.getElementById('panel-mode-instant');
+      const panelPhoto = document.getElementById('panel-mode-photo');
+
+      if (mode === 'instant') {
+        tabInstant.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-2xs transition';
+        tabPhoto.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+        panelInstant.classList.remove('hidden');
+        panelPhoto.classList.add('hidden');
+      } else {
+        tabPhoto.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-2xs transition';
+        tabInstant.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+        panelPhoto.classList.remove('hidden');
+        panelInstant.classList.add('hidden');
+      }
+    }
+
+    function getAiPhotoPromptText() {
+      return `첨부한 [개인교외체험학습 신청서] 사진의 표에서 각 주차(1~4행)에 적힌 3개의 '장소'와 '체험활동 내용'을 읽어줘.
+그다음 각 주차별로 적힌 3가지 장소·체험활동 내용 중 랜덤으로 하나만 골라서, [개인교외체험학습 보고서]의 '체험활동 결과 내용' 칸에 수기로 적기 알맞게 각 주차별 2~3줄(공백 포함 90~120자 내외, ~했다/~하였다 체)로 작성해줘.
+비어 있거나 제외된 행은 건너뛰고 작성된 주차만 번호를 붙여 정리해줘.`;
+    }
+
+    function renderAiPhotoPromptBox() {
+      document.getElementById('ai-photo-prompt-box').textContent = getAiPhotoPromptText();
+    }
+
+    function copyPhotoPrompt() {
+      copyTextToClipboard(getAiPhotoPromptText(), 'AI 질문 명령어가 복사되었습니다! 신청서 사진과 함께 붙여넣으세요.');
+    }
+
+    /**
+     * =========================================================================
+     * 9. 초기화 실행
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      recalculatePeriods();
+      updateStepNavigationUI();
+    });
+  </script>
+</body>
+</html>
